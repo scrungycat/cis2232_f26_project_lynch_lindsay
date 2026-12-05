@@ -12,7 +12,7 @@
   </component>
   <component name="JavacSettings">
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
-      <module name="coffee_order_app" options="-parameters" />
+      <module name="coffee_order_app" options="-parameters --add-exports java.base/jdk.internal.classfile.impl.verifier=ALL-UNNAMED" />
     </option>
   </component>
 </project>

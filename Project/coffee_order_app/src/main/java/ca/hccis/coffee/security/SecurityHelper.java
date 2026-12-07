@@ -6,7 +6,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import java.util.Set;
 
 /**
- * Unsure if this is needed, keeping for now (as of S2)
+ * This file is an optional extra check on the api token's email claim
  */
 
 @Component("securityHelper")

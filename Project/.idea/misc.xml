@@ -5,6 +5,7 @@
     <option name="originalFiles">
       <list>
         <option value="$PROJECT_DIR$/coffee_order_app/pom.xml" />
+        <option value="$PROJECT_DIR$/clients_that_use_web_services/coffee_order_client/pom.xml" />
       </list>
     </option>
   </component>

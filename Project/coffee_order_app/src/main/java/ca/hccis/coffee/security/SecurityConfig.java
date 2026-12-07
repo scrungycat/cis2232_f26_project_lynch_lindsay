@@ -13,7 +13,21 @@ import org.springframework.security.oauth2.jwt.*;
 import org.springframework.security.web.SecurityFilterChain;
 
 /**
- * Unsure if this is needed, keeping for now (as of S2)
+ * Decides which URLs need an api token (/apisecure/**) and how a token is checked
+ * Like Google's signing keys, the expiry, and issuer
+ *
+ * When Postman/Swagger runs a GET for /apisecure/CoffeeOrderService/v1/coffeeOrders
+ * This SecurityConfig filter chain runs before any controller
+ * - URL matches /apisecure/** -> token is required
+ * - No "Authorization: Bearer..." header
+ * - Token present -> jwtDecoder() checks signature against Google's keys, expiry, issuer
+ * - if any check fails, returns 401 error and stops
+ *
+ * Optional:
+ * {@code @PreAuthorize} -> SecurityHelper.hasAllowedEmail()
+ * - if email not allowed, 403 error thrown and stops here
+ *
+ * Otherwise, passes to CoffeeOrderSecureRestController.getAllSecure() -> returns 200 + JSON
  */
 
 @Configuration

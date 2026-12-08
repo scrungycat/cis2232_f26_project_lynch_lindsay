@@ -56,6 +56,11 @@ public class ReportController {
     @PostMapping("/report/receipt")
     public String receiptSubmit(@ModelAttribute("reportInput") CoffeeOrderReportBO reportInput, Model model) {
         //CoffeeOrder order = dao.getOrderByID(reportInput.getId());
+
+        if (reportInput.getId() == null) {
+            model.addAttribute("message", "Please enter an order ID.");
+            return "report/reportReceipt";
+        }
         CoffeeOrder order = repository.findById(reportInput.getId()).orElse(null); //replaced for sprint 3 JPA
 
         if (order == null) {
@@ -80,7 +85,11 @@ public class ReportController {
             sb.append("===================================\n");
 
             String savedFile = saveReportToFile("TicketOrdersForCustomer" + order.getId(), sb.toString());
-            model.addAttribute("fileSavedMessage", "Report successfully saved to: " + savedFile);
+            if (savedFile != null) {
+                model.addAttribute("fileSavedMessage", "Report successfully saved to: " + savedFile);
+            } else {
+                model.addAttribute("message", "The receipt could not be saved to C:\\cis2232\\.");
+            }
         }
         return "report/reportReceipt";
     }
@@ -128,7 +137,11 @@ public class ReportController {
             sb.append("=============================================================\n");
 
             String savedFile = saveReportToFile("SalesReview", sb.toString());
-            model.addAttribute("fileSavedMessage", "Report successfully saved to: "  + savedFile);
+            if (savedFile != null) {
+                model.addAttribute("fileSavedMessage", "Report successfully saved to: " + savedFile);
+            } else {
+                model.addAttribute("message", "The report could not be saved to C:\\cis2232\\.");
+            }
         }
         return "report/reportSalesReview";
     }

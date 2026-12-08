@@ -9,6 +9,7 @@ import jakarta.validation.constraints.*;
  * @author LRML
  * @since 09262026
  * @updated 10/16-29/2026 to add column hookups and naming conventions for db connection
+ * @updated 12/07/2026 for A4/S5 enforcement of orderStatus dropdown
  */
 @Entity
 @Table(name = "coffeeOrder")
@@ -49,8 +50,11 @@ public class CoffeeOrder {
     @Column(name = "milkSurcharge")
     private Double milkSurcharge;
 
+    //Adjusted for A4/S5 to enforce dropdown selections
     @NotBlank(message = "{required}")
     @Size(max = 20)
+    @Pattern(regexp = "Pending|In Progress|Completed|Cancelled",
+            message = "Status must be Pending, In Progress, Completed or Cancelled")
     @Column(name = "orderStatus")
     private String orderStatus;
 

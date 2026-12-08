@@ -5,19 +5,20 @@ Provides base order form for adding new orders
 
 Author: LRML
 Since: 10/16/2026
+Updated: 12/07/2026 | A4 adjustments for consistency with Thymeleaf tags
 -->
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" lang="en">
-<head th:replace="~{fragments/head :: head}">
-    <title id="pageTitle" th:text="#{label.add.edit}">Trident Roastery | Add/Edit Order</title>
+<head th:replace="~{fragments/head :: headerFragment(~{::title})}">
+    <title id="pageTitle">Trident Roastery | Add/Edit Order</title>
 </head>
 <body>
 <nav th:replace="~{fragments/navHeader :: navbar}"></nav>
 <div class="container my-4" style="max-width: 600px;">
     <div class="card shadow-sm p-4">
-        <h2 class="text-center mb-4" style="color: #6F4E37;" th:if="${coffeeOrder.id != null}"
+        <h2 class="text-center mb-4 text-coffee" th:if="${coffeeOrder.id != null}"
             th:text="#{label.edit.order}">Edit Coffee Order</h2>
-        <h2 class="text-center mb-4" style="color: #6F4E37;" th:if="${coffeeOrder.id == null}"
+        <h2 class="text-center mb-4 text-coffee" th:if="${coffeeOrder.id == null}"
             th:text="#{label.add.order}">Add Coffee Order</h2>
 
         <form th:action="@{/coffeeorder/submit}" th:object="${coffeeOrder}" method="post" novalidate>
@@ -25,20 +26,20 @@ Since: 10/16/2026
             <input type="hidden" th:field="*{id}"/>
 
             <div class="mb-3">
-                <label class="form-label font-weight-bold" th:text="#{label.search.name}">Customer Name:</label>
-                <input type="text" th:field="*{customerName}" class="form-control" required/>
+                <label for="customerName" class="form-label fw-bold" th:text="#{label.search.name}">Customer Name:</label>
+                <input type="text" id="customerName" th:field="*{customerName}" class="form-control" required/>
                 <div th:if="${#fields.hasErrors('customerName')}" th:errors="*{customerName}" class="text-danger"></div>
             </div>
 
             <div class="mb-3">
-                <label class="form-label font-weight-bold">Order Date:</label>
-                <input type="date" th:field="*{orderDate}" class="form-control" required/>
+                <label for="orderDate" class="form-label fw-bold">Order Date:</label>
+                <input type="date" id="orderDate" th:field="*{orderDate}" class="form-control" required/>
                 <div th:if="${#fields.hasErrors('orderDate')}" th:errors="*{orderDate}" class="text-danger"></div>
             </div>
 
             <div class="mb-3">
-                <label class="form-label font-weight-bold">Drink Type:</label>
-                <select th:field="*{drinkType}" class="form-control" required>
+                <label for="drinkType" class="form-label fw-bold">Drink Type:</label>
+                <select id="drinkType" th:field="*{drinkType}" class="form-select" required>
                     <option value="">-- Select Drink --</option>
                     <option value="Latte">Latte</option>
                     <option value="Cappuccino">Cappuccino</option>
@@ -51,8 +52,8 @@ Since: 10/16/2026
             </div>
 
             <div class="mb-3">
-                <label class="form-label font-weight-bold">Drink Size:</label>
-                <select th:field="*{drinkSize}" class="form-control" required>
+                <label for="drinkSize" class="form-label fw-bold">Drink Size:</label>
+                <select id="drinkSize" th:field="*{drinkSize}" class="form-select" required>
                     <option value="">-- Select Size --</option>
                     <option value="Small">Small ($2.00)</option>
                     <option value="Medium">Medium ($3.00)</option>
@@ -62,8 +63,8 @@ Since: 10/16/2026
             </div>
 
             <div class="mb-3">
-                <label class="form-label font-weight-bold">Milk Type:</label>
-                <select th:field="*{milkType}" class="form-control">
+                <label for="milkType" class="form-label fw-bold">Milk Type:</label>
+                <select id="milkType" th:field="*{milkType}" class="form-select">
                     <option value="None">None</option>
                     <option value="Whole">Whole Milk ($0.00)</option>
                     <option value="Oat">Oat Milk (+$0.75)</option>
@@ -72,26 +73,36 @@ Since: 10/16/2026
             </div>
 
             <div class="mb-3">
-                <label class="form-label font-weight-bold">Quantity:</label>
-                <input type="number" th:field="*{quantity}" class="form-control" min="1" required/>
+                <label for="quantity" class="form-label fw-bold">Quantity:</label>
+                <input type="number" id="quantity" th:field="*{quantity}" class="form-control" min="1" required/>
                 <div th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}" class="text-danger"></div>
             </div>
 
             <div class="mb-3">
-                <label class="form-label font-weight-bold">Extra Shots:</label>
-                <input type="number" th:field="*{extraShots}" class="form-control" min="0" />
+                <label for="extraShots" class="form-label fw-bold">Extra Shots:</label>
+                <input type="number" id="extraShots" th:field="*{extraShots}" class="form-control" min="0"/>
                 <div th:if="${#fields.hasErrors('extraShots')}" th:errors="*{extraShots}" class="text-danger"></div>
             </div>
 
             <div class="mb-3">
-                <label class="form-label font-weight-bold">Order Status:</label>
-                <input type="text" th:field="*{orderStatus}" class="form-control"
-                       placeholder="e.g., Pending, Completed"/>
+                <label for="orderStatus" class="form-label fw-bold">Order Status:</label>
+                <select id="orderStatus" th:field="*{orderStatus}" class="form-select" required>
+                    <option value="Pending">Pending</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Cancelled">Cancelled</option>
+
+                    <!-- When editing an older order whose status isn't in the list above, keep it as an option.
+                         Without this, the dropdown would fall back to "Pending" and saving would silently change it. -->
+                    <option th:if="${coffeeOrder.orderStatus != null
+                             and !#lists.contains({'Pending','In Progress','Completed','Cancelled'}, coffeeOrder.orderStatus)}"
+                            th:value="${coffeeOrder.orderStatus}"
+                            th:text="${coffeeOrder.orderStatus} + ' (old value)'"></option>
+                </select>
                 <div th:if="${#fields.hasErrors('orderStatus')}" th:errors="*{orderStatus}" class="text-danger"></div>
             </div>
 
-            <button type="submit" class="btn btn-primary w-100 mt-3"
-                    style="background-color: #6F4E37; border-color: #6F4E37;" th:text="#{label.submit}">
+            <button type="submit" class="btn btn-coffee w-100 mt-3" th:text="#{label.submit}">
                 Submit Order
             </button>
         </form>

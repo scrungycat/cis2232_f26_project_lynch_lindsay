@@ -5,42 +5,107 @@ Displays welcome portal with basic chart overview
 
 Author: LRML
 Since: 10/16/2026
+Updated: 12/07/2026 | Add new coffee image api to homepage hero
+Updated: 12/07/2026 | Polishing update on page titles
 -->
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
-<head th:include="~{fragments/head :: headerFragment}">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/head :: headerFragment(~{::title})}">
     <title id="pageTitle">Coffee Orders Tracker | Home</title>
 </head>
 <body>
 <nav th:replace="~{fragments/navHeader :: navbar}"></nav>
 
 <div class="container my-5">
-    <!-- Hero Section -->
-    <div class="p-5 mb-4 rounded-3 shadow-sm" style="background-color: var(--border-coffee) !important; border: 2px solid var(--main-color-dark);">
+    <!-- Hero Section
+         Sprint 4: when the random coffee image web service responds (heroImageUrl), the photo is used
+         as the background with a dark overlay for readable text. Otherwise, the plain hero is shown. -->
+    <div class="p-5 mb-4 rounded-3 shadow-sm hero-section"
+         th:classappend="${heroImageUrl != null} ? 'hero-photo'"
+         th:style="${heroImageUrl != null} ? |--hero-image: url(${heroImageUrl});|">
         <div class="row align-items-center">
 
             <div class="col-lg-8 py-2">
-                <p class="fs-5 text-dark mt-3">
-                <h3 class="display-5 fw-bold" style="color: var(--main-color-primary);" th:text="#{label.welcome.to} + ' Trident Roastery'">
+                <h3 class="display-5 fw-bold mt-3 hero-title text-coffee" th:text="#{label.welcome.to} + ' Trident Roastery'">
                     Welcome to Trident Roastery!
-                </h3><br>
-                    This application provides a streamlined in-browser coffee ordering form.<br>
-                Includes a user-friendly table of historical order entries contained in the database.<br>
+                </h3>
+                <p class="fs-5 text-dark mt-4 hero-text">
+                    This portal provides a streamlined coffee ordering form.<br>
+                    Includes a user-friendly table of historical order entries contained in the database.<br>
                     Access other tools in the navigation bar to print customer receipts and generate customized sales report graphs.
                 </p>
 
                 <div class="mt-4">
-                    <a th:href="@{/coffeeorder/add}" class="btn btn-primary btn-lg me-2" style="background-color: var(--main-color-primary); border-color: var(--main-color-primary);">
+                    <a th:href="@{/coffeeorder/add}" class="btn btn-coffee btn-lg me-2">
                         <i class="fas fa-plus"></i> Add New Order
                     </a>
-                    <a th:href="@{/coffeeorder}" class="btn btn-outline-secondary btn-lg" style="color: var(--main-color-primary); border-color: var(--main-color-primary);">
+                    <a th:href="@{/coffeeorder}" class="btn btn-outline-coffee btn-lg hero-outline-btn">
                         <i class="fas fa-list"></i> View All Orders
                     </a>
                 </div>
             </div>
 
             <div class="col-lg-4 text-center mt-4 mt-lg-0">
-                <img src="/images/tridentRLogo_256.png" alt="Trident Roastery Logo" class="img-fluid p-3" style="max-height: 220px; opacity: 0.95; filter: drop-shadow(0px 4px 6px rgba(0,0,0,0.1));">
+                <img th:src="@{/images/tridentRLogo_256.png}" alt="Trident Roastery Logo" class="img-fluid p-3"
+                     style="max-height: 220px; opacity: 0.95; filter: drop-shadow(0px 4px 6px rgba(0,0,0,0.1));">
+            </div>
+        </div>
+    </div>
+
+    <!-- Feature cards -->
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mt-2">
+
+        <!-- Featured: Sprint 4 external web service -->
+        <div class="col">
+            <div class="card h-100 shadow-sm feature-card feature-card-highlight">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <span class="feature-icon"><i class="fas fa-coffee"></i></span>
+                        <span class="badge feature-badge">New</span>
+                    </div>
+                    <h5 class="card-title fw-bold">Coffee Product Lookup</h5>
+                    <p class="card-text text-muted">
+                        Search real coffee products from the Open Food Facts database by brand, with
+                        nutrition, ingredients, labels and where each product is sold.
+                    </p>
+                    <a th:href="@{/coffeeproducts}" class="btn feature-btn mt-auto">
+                        Explore Products <i class="fas fa-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card h-100 shadow-sm feature-card">
+                <div class="card-body d-flex flex-column">
+                    <div class="mb-3">
+                        <span class="feature-icon"><i class="fas fa-receipt"></i></span>
+                    </div>
+                    <h5 class="card-title fw-bold">Customer Receipts</h5>
+                    <p class="card-text text-muted">
+                        Enter an order ID to pull up that order and print a receipt for the customer.
+                    </p>
+                    <a th:href="@{/report/receipt}" class="btn btn-outline-secondary feature-btn-outline mt-auto">
+                        Print a Receipt
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card h-100 shadow-sm feature-card">
+                <div class="card-body d-flex flex-column">
+                    <div class="mb-3">
+                        <span class="feature-icon"><i class="fas fa-chart-bar"></i></span>
+                    </div>
+                    <h5 class="card-title fw-bold">Sales Review</h5>
+                    <p class="card-text text-muted">
+                        Pick a date range to see total revenue, a sales trend chart and a data breakdown.
+                    </p>
+                    <a th:href="@{/report/sales}" class="btn btn-outline-secondary feature-btn-outline mt-auto">
+                        View Sales
+                    </a>
+                </div>
             </div>
         </div>
     </div>
@@ -48,7 +113,7 @@ Since: 10/16/2026
     <div class="row justify-content-center mt-5">
         <div class="col-md-10">
             <div class="card shadow-sm p-4">
-                <h3 class="mb-3 text-center" style="color: var(--main-color-primary);">Sample Graph of Popular Beverages!</h3>
+                <h3 class="mb-3 text-center text-coffee">Sample Graph of Popular Beverages!</h3>
                 <div style="position: relative; height: 350px; width: 100%;">
                     <canvas id="coffeeChart"></canvas>
                 </div>

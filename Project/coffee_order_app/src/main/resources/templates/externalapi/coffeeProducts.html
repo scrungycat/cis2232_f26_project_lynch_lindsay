@@ -1,0 +1,161 @@
+<!--
+CIS-2232: Advanced OOP | Trident Roastery Coffee Order App
+Sprint 4: External web service page
+Looks up coffee products from the Open Food Facts API (optionally by brand) and shows
+paging details, nutrition, ingredients, labels and countries for each product.
+
+Author: LRML
+Since: 12/07/2026
+-->
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/head :: headerFragment(~{::title})}">
+    <title id="pageTitle">Coffee Products | Trident Roastery</title>
+</head>
+<body>
+<nav th:replace="~{fragments/navHeader :: navbar}"></nav>
+
+<div class="container my-5">
+    <h2 class="mb-2 fw-bold text-center text-coffee">Coffee Product Lookup</h2>
+    <p class="text-muted text-center mb-4">
+        Live product data from the Open Food Facts web service. Leave the brand empty to see all coffee products.
+    </p>
+    <p class="text-muted text-center mb-4">
+        This API may temporarily refuse searches if there are too many requests sent within 1 minute and/or the OpenFoodFacts database gets overloaded.
+        Because of this and to keep responses quick, each page will only show a limited number of products.<br>
+        <a href="https://openfoodfacts.github.io/openfoodfacts-server/api/#rate-limits" target="_blank" rel="noopener">Rate limiting info here</a>.
+        <br>Thanks for understanding!
+    </p>
+
+    <!-- Search form -->
+    <div class="card shadow-sm p-4 mb-4" style="border: 2px solid var(--border-coffee);">
+        <form th:action="@{/coffeeproducts/search}" method="post" th:object="${coffeeProductSearch}"
+              class="row g-3 align-items-end">
+            <div class="col-md-6">
+                <label for="brand" class="form-label fw-bold">Brand (optional)</label>
+                <input type="text" id="brand" th:field="*{brand}" class="form-control"
+                       placeholder="e.g. Lavazza, Starbucks, Tim Hortons"/>
+            </div>
+            <div class="col-md-3">
+                <label for="page" class="form-label fw-bold">Page</label>
+                <input type="number" id="page" min="1" th:field="*{page}" class="form-control"/>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-coffee w-100">
+                    <i class="fas fa-search"></i> Search
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Error / information message -->
+    <div th:if="${coffeeProductSearch.errorMessage != null}" class="alert alert-warning"
+         th:text="${coffeeProductSearch.errorMessage}">Message</div>
+
+    <!-- Results -->
+    <div th:if="${coffeeProductSearch.searched and !coffeeProductSearch.products.isEmpty()}">
+
+        <p class="fs-5 mb-3">
+            <strong th:text="${coffeeProductSearch.count}">0</strong> products found
+            &middot; page <strong th:text="${coffeeProductSearch.page}">1</strong>
+            of <strong th:text="${coffeeProductSearch.totalPages}">1</strong>
+        </p>
+
+        <div class="card shadow-sm mb-3" th:each="product, stat : ${coffeeProductSearch.products}">
+            <div class="card-body">
+                <div class="row">
+                    <!-- Image -->
+                    <div class="col-md-2 text-center mb-3 mb-md-0">
+                        <img th:if="${!product.imageUrl.isEmpty()}" th:src="${product.imageUrl}"
+                             th:alt="${product.productName}" class="img-fluid rounded" style="max-height: 140px;"/>
+                        <div th:if="${product.imageUrl.isEmpty()}" class="text-muted small pt-4">No image</div>
+                    </div>
+
+                    <!-- Details -->
+                    <div class="col-md-10">
+                        <h5 class="card-title mb-1" th:text="${product.productName}">Product name</h5>
+                        <p class="text-muted mb-2">
+                            <span th:text="${product.brands.isEmpty() ? 'Unknown brand' : product.brands}">Brand</span>
+                            <span th:if="${!product.quantity.isEmpty()}" th:text="' · ' + ${product.quantity}"></span>
+                            <span th:text="' · Barcode ' + ${product.code}"></span>
+                        </p>
+
+                        <p class="mb-2">
+                            <span class="badge bg-secondary me-1"
+                                  th:text="'Nutri-Score: ' + ${product.nutriScoreDisplay}">Nutri-Score</span>
+                            <span class="badge bg-secondary me-1"
+                                  th:text="'NOVA group: ' + ${product.novaGroupDisplay}">NOVA</span>
+                            <span class="badge me-1" style="background-color: var(--main-color-primary);"
+                                  th:each="label : ${product.labels}" th:text="${label}">Label</span>
+                        </p>
+
+                        <p class="mb-2 small" th:if="${!product.countries.isEmpty()}">
+                            <strong>Sold in:</strong>
+                            <span th:text="${#strings.listJoin(product.countries, ', ')}">Countries</span>
+                        </p>
+
+                        <div class="row">
+                            <!-- Nutrition (nested object) -->
+                            <div class="col-lg-5">
+                                <strong class="small">Nutrition per 100 g</strong>
+                                <table class="table table-sm small mb-2"
+                                       th:if="${product.nutrition.hasAnyValue()}">
+                                    <tbody>
+                                    <tr><td>Energy</td><td th:text="${product.nutrition.energyDisplay}"></td></tr>
+                                    <tr><td>Fat</td><td th:text="${product.nutrition.fatDisplay}"></td></tr>
+                                    <tr><td>Saturated fat</td><td th:text="${product.nutrition.saturatedFatDisplay}"></td></tr>
+                                    <tr><td>Carbohydrates</td><td th:text="${product.nutrition.carbohydratesDisplay}"></td></tr>
+                                    <tr><td>Sugars</td><td th:text="${product.nutrition.sugarsDisplay}"></td></tr>
+                                    <tr><td>Proteins</td><td th:text="${product.nutrition.proteinsDisplay}"></td></tr>
+                                    <tr><td>Salt</td><td th:text="${product.nutrition.saltDisplay}"></td></tr>
+                                    <tr><td>Caffeine</td><td th:text="${product.nutrition.caffeineDisplay}"></td></tr>
+                                    </tbody>
+                                </table>
+                                <p class="text-muted small" th:unless="${product.nutrition.hasAnyValue()}">
+                                    No nutrition data provided.
+                                </p>
+                            </div>
+
+                            <!-- Ingredients (nested array, may contain sub-ingredients) -->
+                            <div class="col-lg-7">
+                                <strong class="small">Ingredients</strong>
+                                <ul class="small mb-0" th:if="${!product.ingredients.isEmpty()}">
+                                    <li th:each="ingredient : ${product.ingredients}"
+                                        th:text="${ingredient.displayText}">Ingredient</li>
+                                </ul>
+                                <p class="text-muted small" th:if="${product.ingredients.isEmpty()}">
+                                    No ingredients listed.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Paging: each button re-submits the same brand with a different page number -->
+        <div class="d-flex justify-content-between mt-4">
+            <form th:action="@{/coffeeproducts/search}" method="post" th:if="${coffeeProductSearch.hasPreviousPage()}">
+                <input type="hidden" name="brand" th:value="${coffeeProductSearch.brand}"/>
+                <input type="hidden" name="page" th:value="${coffeeProductSearch.page - 1}"/>
+                <button type="submit" class="btn btn-outline-secondary">&laquo; Previous</button>
+            </form>
+            <span th:unless="${coffeeProductSearch.hasPreviousPage()}"></span>
+
+            <form th:action="@{/coffeeproducts/search}" method="post" th:if="${coffeeProductSearch.hasNextPage()}">
+                <input type="hidden" name="brand" th:value="${coffeeProductSearch.brand}"/>
+                <input type="hidden" name="page" th:value="${coffeeProductSearch.page + 1}"/>
+                <button type="submit" class="btn btn-outline-secondary">Next &raquo;</button>
+            </form>
+        </div>
+    </div>
+
+    <p class="text-muted small text-center mt-5">
+        Product data &copy; <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>
+        contributors, available under the Open Database License (ODbL).
+    </p>
+</div>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

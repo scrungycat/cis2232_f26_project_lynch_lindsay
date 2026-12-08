@@ -4,17 +4,18 @@ Updated formatting, adjusted member names and gave a lil intro
 
 Author: LRML
 Since: 10/16/2026
+Updated: 12/07/2026 | Polishing update on page titles
 -->
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" lang="en">
-<head th:replace="~{fragments/head :: headerFragment}">
-    <title id="pageTitle" th:text="#{application.name}">About Trident Roastery | Coffee Shop Ordering App</title>
+<head th:replace="~{fragments/head :: headerFragment(~{::title})}">
+    <title id="pageTitle">About Trident Roastery | Coffee Shop Ordering App</title>
 </head>
 <body>
 <nav th:replace="~{fragments/navHeader :: navbar}"></nav>
 
 <div class="container my-5 text-center" style="max-width: 800px;">
-    <h2 class="mb-4 fw-bold" style="color: var(--main-color-primary);" th:text="#{about}">Coffee Shop About</h2>
+    <h2 class="mb-4 fw-bold text-coffee" th:text="#{about}">Coffee Shop About</h2>
 
     <div class="card shadow-sm p-4" style="border: 2px solid var(--border-coffee); background-color: #ffffff;">
         <div class="card-body">

@@ -5,10 +5,11 @@ Which it has several times so I love seeing this
 
 Author: LRML
 Since: 10/16/2026
+Updated: 12/07/2026 | Polishing update on page titles
 -->
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
-<head th:include="~{fragments/head :: headerFragment}">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/head :: headerFragment(~{::title})}">
     <title id="pageTitle">Coffee Order Tracker | Error</title>
 </head>
 <body>
@@ -16,7 +17,7 @@ Since: 10/16/2026
 
 <div class="container my-5 text-center">
     <div class="card shadow-sm p-5 mx-auto" style="max-width: 600px; background-color: #fff; border-top: 5px solid #d9534f;">
-        <h2 class="title is-2 text-danger mb-3">
+        <h2 class="text-danger mb-3">
             <i class="fas fa-exclamation-triangle"></i> <span th:text="#{label.error}">Error</span>
         </h2>
 
@@ -28,7 +29,7 @@ Since: 10/16/2026
         </p>
 
         <div class="mt-4">
-            <a th:href="@{/}" class="btn btn-primary" style="background-color: var(--main-color-primary); border-color: var(--main-color-primary);">
+            <a th:href="@{/}" class="btn btn-coffee">
                 <i class="fas fa-home"></i> Return to Home
             </a>
         </div>

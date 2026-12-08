@@ -4,6 +4,7 @@ Overall site styling for elements to help with consistency across all pages
 
 Author: LRML
 Since: 10/16/2026 - 10/30/2026
+Updated: 12/07/2026 to add more styling to homepage hero for img api, receipt printing
  */
 
 /* ==========================================
@@ -15,12 +16,12 @@ html {
 }
 
 :root {
-    --main-color-light: #fcf8f2;   /* backgrounds */
+    --main-color-light: #fcf8f2; /* backgrounds */
     --main-color-primary: #6f4e37; /* accent-y */
-    --main-color-dark: #2b1810;    /* navbar/footer frag background */
-    --main-color-text: #ffffff;    /* White text for navbar */
-    --main-color-bright: #d4a373;  /* title text */
-    --border-coffee: #d8c3b0;      /* border contrast color */
+    --main-color-dark: #2b1810; /* navbar/footer frag background */
+    --main-color-text: #ffffff; /* White text for navbar */
+    --main-color-bright: #d4a373; /* title text */
+    --border-coffee: #d8c3b0; /* border contrast color */
 }
 
 body {
@@ -86,33 +87,13 @@ tr:nth-child(even) {
     background-color: var(--main-color-primary) !important;
 }
 
-.title {
-    color: var(--main-color-bright) !important;
-}
-
-.accent {
-    color: var(--main-color-bright) !important;
-}
-
-.accent-background {
-    background-color: var(--main-color-dark) !important;
-}
-
-.error {
-    color: red !important;
-}
-
-.success {
-    color: green !important;
-}
-
 .container {
     background: transparent;
 }
 
-.container button {
-    margin-top: 30px;
-}
+/*.container button {*/
+/*    margin-top: 30px;*/
+/*}*/
 
 /* ==========================================
             BOOTSTRAP OVERRIDES
@@ -137,4 +118,177 @@ tr:nth-child(even) {
 .form-control:focus, .form-select:focus {
     border-color: var(--main-color-primary) !important;
     box-shadow: 0 0 0 0.25rem rgba(111, 78, 55, 0.25) !important;
+}
+
+/* ==========================================
+     HOME PAGE HERO (Sprint 4 coffee image API)
+   ========================================== */
+.hero-section {
+    background-color: var(--border-coffee);
+    border: 2px solid var(--main-color-dark);
+}
+
+/* Applied only when the random coffee image web service returned a photo */
+.hero-section.hero-photo {
+    /* --hero-image is set on the element by index.html: url(<image from the web service>) */
+    background-image: linear-gradient(90deg, rgba(43, 24, 16, 0.85) 0%, rgba(43, 24, 16, 0.65) 55%, rgba(43, 24, 16, 0.35) 100%), var(--hero-image);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+/* Light text over the dark photo overlay (!important beats the inline/Bootstrap colours) */
+.hero-section.hero-photo .hero-title {
+    color: var(--main-color-bright) !important;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.hero-section.hero-photo .hero-text {
+    color: var(--main-color-text) !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+.hero-section.hero-photo .hero-outline-btn {
+    color: var(--main-color-text) !important;
+    border-color: var(--main-color-text) !important;
+}
+
+.hero-section.hero-photo .hero-outline-btn:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+}
+
+/* ==========================================
+     HOME PAGE FEATURE CARDS (below the hero)
+   ========================================== */
+.feature-card {
+    border: 1px solid var(--border-coffee);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.feature-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 0.5rem 1rem rgba(43, 24, 16, 0.15) !important;
+}
+
+/* Featured card: thicker accent border on top so it stands out from the others */
+.feature-card-highlight {
+    border: 2px solid var(--main-color-primary);
+    border-top-width: 6px;
+}
+
+.feature-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    font-size: 1.3rem;
+    background-color: var(--main-color-light);
+    color: var(--main-color-primary);
+    border: 1px solid var(--border-coffee);
+}
+
+.feature-card-highlight .feature-icon {
+    background-color: var(--main-color-primary);
+    color: var(--main-color-text);
+}
+
+.feature-badge {
+    background-color: var(--main-color-bright);
+    color: var(--main-color-dark);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.feature-btn {
+    background-color: var(--main-color-primary);
+    border-color: var(--main-color-primary);
+    color: var(--main-color-text);
+}
+
+.feature-btn:hover {
+    background-color: var(--main-color-dark);
+    border-color: var(--main-color-dark);
+    color: var(--main-color-text);
+}
+
+.feature-btn-outline {
+    color: var(--main-color-primary) !important;
+    border-color: var(--main-color-primary) !important;
+}
+
+.feature-btn-outline:hover {
+    background-color: var(--main-color-primary) !important;
+    color: var(--main-color-text) !important;
+}
+
+/* ==========================================
+     PRINT STYLES (receipt page)
+   ========================================== */
+@media print {
+    /* Nav and footer come from fragments, so they're hidden here instead of with d-print-none */
+    nav, footer {
+        display: none !important;
+    }
+
+    body {
+        background: #ffffff !important;
+        min-height: auto;
+    }
+
+    /* A printed page is wide enough to trigger col-md-8 (2/3 width), so use the full width */
+    .receipt-print-area .col-md-8 {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+
+    /* Shadows print as grey smudges; a thin border looks cleaner on paper */
+    .receipt-print-area .card {
+        box-shadow: none !important;
+        border: 1px solid #000000;
+    }
+
+    /* Browsers drop background colours when printing by default, which would leave the white
+       "Receipt #" text on white paper. This keeps the brown header background. */
+    .receipt-print-area .card-header {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+}
+/* ==========================================
+     BRAND CLASSES (replace inline #6F4E37 styles)
+   ========================================== */
+.btn-coffee {
+    --bs-btn-color: var(--main-color-text);
+    --bs-btn-bg: var(--main-color-primary);
+    --bs-btn-border-color: var(--main-color-primary);
+    --bs-btn-hover-color: var(--main-color-text);
+    --bs-btn-hover-bg: var(--main-color-dark);
+    --bs-btn-hover-border-color: var(--main-color-dark);
+    --bs-btn-active-color: var(--main-color-text);
+    --bs-btn-active-bg: var(--main-color-dark);
+    --bs-btn-active-border-color: var(--main-color-dark);
+    --bs-btn-focus-shadow-rgb: 111, 78, 55;
+}
+
+.btn-outline-coffee {
+    --bs-btn-color: var(--main-color-primary);
+    --bs-btn-border-color: var(--main-color-primary);
+    --bs-btn-hover-color: var(--main-color-text);
+    --bs-btn-hover-bg: var(--main-color-primary);
+    --bs-btn-hover-border-color: var(--main-color-primary);
+    --bs-btn-active-color: var(--main-color-text);
+    --bs-btn-active-bg: var(--main-color-dark);
+    --bs-btn-active-border-color: var(--main-color-dark);
+    --bs-btn-focus-shadow-rgb: 111, 78, 55;
+}
+
+.text-coffee {
+    color: var(--main-color-primary) !important;
+}
+
+.bg-coffee {
+    background-color: var(--main-color-primary) !important;
+    color: var(--main-color-text) !important;
 }

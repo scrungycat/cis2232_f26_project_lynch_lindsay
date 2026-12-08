@@ -7,10 +7,11 @@ Then displays as both a graph and a table for the relevant dates
 
 Author: LRML
 Since: 10/16/2026
+Updated: 12/07/2026 | Polishing update on page titles
 -->
 <!DOCTYPE html>
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/head :: headerFragment}">
+<head th:replace="~{fragments/head :: headerFragment(~{::title})}">
     <title id="pageTitle">Trident Roastery | Sales Report</title>
 </head>
 <body>
@@ -21,16 +22,17 @@ Since: 10/16/2026
 
     <div class="row justify-content-center mb-4">
         <div class="col-md-6">
-            <form th:action="@{/report/sales/submit}" th:object="${reportInput}" method="post" class="card p-4 shadow-sm">
+            <form th:action="@{/report/sales/submit}" th:object="${reportInput}" method="post"
+                  class="card p-4 shadow-sm">
                 <div class="mb-3">
                     <label for="startDate" class="form-label">Start Date:</label>
-                    <input type="date" id="startDate" th:field="*{startDate}" class="form-control" required />
+                    <input type="date" id="startDate" th:field="*{startDate}" class="form-control" required/>
                 </div>
                 <div class="mb-3">
                     <label for="endDate" class="form-label">End Date:</label>
-                    <input type="date" id="endDate" th:field="*{endDate}" class="form-control" required />
+                    <input type="date" id="endDate" th:field="*{endDate}" class="form-control" required/>
                 </div>
-                <button type="submit" class="btn btn-primary w-100" style="background-color: #6F4E37; border-color: #6F4E37;">
+                <button type="submit" class="btn btn-coffee w-100">
                     Generate Sales Report
                 </button>
             </form>
@@ -39,34 +41,36 @@ Since: 10/16/2026
 
     <!-- Failsafe/error catching for communication if something goes wrong or order isn't found/database broken or not populated -->
     <div th:if="${message}" class="alert alert-warning text-center" role="alert" th:text="${message}"></div>
-    <div th:if="${fileSavedMessage}" class="alert alert-success text-center" role="alert" th:text="${fileSavedMessage}"></div>
+    <div th:if="${fileSavedMessage}" class="alert alert-success text-center" role="alert"
+         th:text="${fileSavedMessage}"></div>
 
     <!-- Otherwise starts showing the graph and table with data pulled from db -->
-    <div class="row justify-content-center" th:if="${reportInput.coffeeOrders != null and !reportInput.coffeeOrders.isEmpty()}">
+    <div class="row justify-content-center"
+         th:if="${reportInput.coffeeOrders != null and !reportInput.coffeeOrders.isEmpty()}">
         <div class="col-md-10">
 
             <div class="card bg-light mb-3 text-center shadow-sm">
                 <div class="card-body">
-                    <h5 class="card-title text-muted">Grand Total Revenue</h5>
+                    <h5 class="card-title text-muted">Grand Total Revenue <small>(incl. 15% tax)</small></h5>
                     <h3 id="grandTotalDisplay" class="text-success">$0.00</h3>
                 </div>
             </div>
 
             <div class="card shadow mb-4 p-3">
                 <h4 class="text-center mb-3">Sales Trend Chart</h4>
-                <div class="table-responsive" style="overflow-x: auto; width: 100%;">
-                    <div style="min-width: 800px; height: 350px; position: relative;">
-                        <canvas id="salesChart"></canvas>
-                    </div>
+                <!-- Height is set by the script below so each date gets enough room -->
+                <div id="salesChartContainer" style="position: relative; width: 100%; height: 350px;">
+                    <canvas id="salesChart"></canvas>
                 </div>
             </div>
 
             <div class="card shadow">
-                <div class="card-header text-white" style="background-color: #6F4E37;">
+                <div class="card-header bg-coffee">
                     <h4 class="mb-0">Sales Data Breakdown</h4>
                 </div>
-                <div class="card-body">
-                    <table class="table table-striped">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle mb-0">
                         <thead>
                         <tr>
                             <th>Order ID</th>
@@ -90,7 +94,7 @@ Since: 10/16/2026
                     </table>
                 </div>
             </div>
-
+            </div>
         </div>
     </div>
 </div>
@@ -103,23 +107,34 @@ Since: 10/16/2026
         var dateMap = {};
         var grandTotal = 0;
 
-        orders.forEach(function(order) {
+        // S4: Updated this to better reflect grand totals across different outputs/pages
+        orders.forEach(function (order) {
             var dateStr = order.orderDate ? order.orderDate.toString().split('T')[0] : 'Unknown';
             if (!dateMap[dateStr]) {
-                dateMap[dateStr] = { count: 0, revenue: 0 };
+                dateMap[dateStr] = {count: 0, revenue: 0};
             }
             dateMap[dateStr].count += order.quantity;
 
-            var itemSubtotal = (order.unitPrice + (order.extraShots * 1.0) + order.milkSurcharge) * order.quantity;
-            dateMap[dateStr].revenue += itemSubtotal;
-            grandTotal += itemSubtotal;
+            // grandTotal (subtotal + 15% tax) is calculated by CoffeeOrderBO in ReportController,
+            // so the page and the saved report file use the same figure
+            dateMap[dateStr].revenue += order.grandTotal;
+            grandTotal += order.grandTotal;
         });
 
         document.getElementById('grandTotalDisplay').innerText = '$' + grandTotal.toFixed(2);
 
+        // Major adjustments to chart output for clarity in grand total shown
         var labels = Object.keys(dateMap);
-        var salesCounts = labels.map(function(d) { return dateMap[d].count; });
-        var salesRevenues = labels.map(function(d) { return dateMap[d].revenue; });
+        var cupsSold = labels.map(function (d) {
+            return dateMap[d].count;
+        });
+        var revenues = labels.map(function (d) {
+            return dateMap[d].revenue;
+        });
+
+// About 45px per date, never shorter than 350px, so a long date range doesn't squash the bars
+        document.getElementById('salesChartContainer').style.height =
+            Math.max(350, labels.length * 45) + 'px';
 
         var ctx = document.getElementById('salesChart').getContext('2d');
         new Chart(ctx, {
@@ -128,31 +143,61 @@ Since: 10/16/2026
                 labels: labels,
                 datasets: [
                     {
-                        label: 'Number of Sales',
-                        data: salesCounts,
-                        backgroundColor: 'rgba(111, 78, 55, 0.6)',
+                        label: 'Cups Sold',
+                        data: cupsSold,
+                        xAxisID: 'xCups',           // measured on the bottom axis
+                        backgroundColor: 'rgba(111, 78, 55, 0.75)',
                         borderColor: 'rgba(111, 78, 55, 1)',
-                        borderWidth: 1
+                        borderWidth: 1,
+                        borderRadius: 4
                     },
                     {
-                        label: 'Dollar Amount ($)',
-                        data: salesRevenues,
-                        backgroundColor: 'rgba(54, 162, 235, 0.5)',
-                        borderColor: 'rgba(54, 162, 235, 1)',
-                        borderWidth: 1
+                        label: 'Revenue incl. tax ($)',
+                        data: revenues,
+                        xAxisID: 'xRevenue',        // measured on the top axis
+                        backgroundColor: 'rgba(212, 163, 115, 0.75)',
+                        borderColor: 'rgba(212, 163, 115, 1)',
+                        borderWidth: 1,
+                        borderRadius: 4
                     }
                 ]
             },
             options: {
-                indexAxis: 'y',
+                indexAxis: 'y',                     // horizontal bars, dates down the left
                 responsive: true,
+                maintainAspectRatio: false,         // fill the container's height instead of using a 2:1 ratio
                 scales: {
-                    x: {
+                    xCups: {
+                        position: 'bottom',
                         beginAtZero: true,
-                        title: { display: true, text: 'Value (Count / Dollars)' }
+                        title: {display: true, text: 'Cups Sold', font: {weight: 'bold'}},
+                        ticks: {stepSize: 1, precision: 0}
+                    },
+                    xRevenue: {
+                        position: 'top',
+                        beginAtZero: true,
+                        title: {display: true, text: 'Revenue incl. tax ($)', font: {weight: 'bold'}},
+                        ticks: {
+                            callback: function (value) {
+                                return '$' + value;
+                            }
+                        },
+                        grid: {drawOnChartArea: false}   // only one set of gridlines, so they don't clash
                     },
                     y: {
-                        title: { display: true, text: 'Dates in Range' }
+                        title: {display: true, text: 'Date', font: {weight: 'bold'}}
+                    }
+                },
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: function (context) {
+                                if (context.dataset.xAxisID === 'xRevenue') {
+                                    return ' Revenue: $' + context.parsed.x.toFixed(2);
+                                }
+                                return ' Cups sold: ' + context.parsed.x;
+                            }
+                        }
                     }
                 }
             }

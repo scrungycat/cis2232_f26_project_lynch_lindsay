@@ -6,13 +6,14 @@ Removed bulma references when switching to pure bootstrap
 
 Author: LRML
 Since: 10/16/2026
+Updated: 12/07/2026 | adjusted footer date formatting
 -->
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <body>
 <footer th:fragment="footer" class="footer mt-auto py-3 text-white">
     <div class="container text-center">
-        <span th:text="${#calendars.format(#calendars.createNow(), 'MM/dd/YY')}"></span>&nbsp;&nbsp;
+        <span th:text="${#calendars.format(#calendars.createNow(), 'MM/dd/yy')}"></span>&nbsp;&nbsp;
         <span th:text="#{label.business.name}">label business name</span>
         <span>| ©LRML 2026</span>
     </div>

@@ -23,7 +23,7 @@ import java.util.List;
 
 public class CoffeeOrderReportBO {
 
-    private int id;
+    private Integer id;
     private String startDate;
     private String endDate;
 
@@ -32,8 +32,8 @@ public class CoffeeOrderReportBO {
 //    private ArrayList<CoffeeOrder> coffeeOrders;
     private List<CoffeeOrder> coffeeOrders;
 
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
+    public Integer getId() { return id; }
+    public void setId(Integer id) { this.id = id; }
 
     public String getStartDate() { return startDate; }
     public void setStartDate(String startDate) { this.startDate = startDate; }

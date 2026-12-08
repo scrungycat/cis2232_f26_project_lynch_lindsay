@@ -5,17 +5,21 @@ Includes custom dropdowns for navigation throughout all reports and order submis
 
 Removed bulma references when switching to pure bootstrap
 
+Added new nav item to access external OpenFoodFacts page via api
+
 Author: LRML
 Since: 10/16/2026
+Updated: 12/07/2026
 -->
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <body>
-<nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-dark mb-4 shadow-sm" style="background-color: #6f4e37 !important;">
+<nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-dark mb-4 shadow-sm navbar-coffee">
     <div class="container-fluid">
+
         <!-- Brand / Logo -->
         <a th:href="@{/}" class="navbar-brand d-flex align-items-center">
-            <img src="/images/tridentRLogo_256.png" height="40" width="40" class="me-2" alt="logo"/>
+            <img th:src="@{/images/tridentRLogo_256.png}" height="40" width="40" class="me-2" alt="Trident Roastery logo"/>
             Coffee Orders Tracker
         </a>
 
@@ -51,6 +55,11 @@ Since: 10/16/2026
                         <li><hr class="dropdown-divider"></li>
                         <li><a class="dropdown-item" th:href="@{/report/menu}">All Reports Menu</a></li>
                     </ul>
+                </li>
+
+                <!-- Sprint 4: External web service (Open Food Facts) -->
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/coffeeproducts}">Coffee Products</a>
                 </li>
 
                 <!-- Other / About -->

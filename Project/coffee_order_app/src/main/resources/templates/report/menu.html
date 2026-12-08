@@ -6,24 +6,66 @@ Might be useful later if other functionality is added to the program??
 
 Author: LRML
 Since: 10/16/2026
+Updated: 12/07/2026 | Polishing update on page titles, adjusted for visual consistency with feature-cards
 -->
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
-    <head th:replace="~{fragments/head :: headerFragment}">
-        <title id="pageTitle" th:text="#{application.name}">Reporting for Trident Roastery | Coffee Shop Ordering App</title>
-    </head>
-    <body>
-        <nav th:replace="~{fragments/navHeader :: navbar}"></nav>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/head :: headerFragment(~{::title})}">
+    <title id="pageTitle">Trident Roastery | All Reports</title>
+</head>
+<body>
+<nav th:replace="~{fragments/navHeader :: navbar}"></nav>
 
-        <div class="container my-5 text-center">
-            <h2 class="mb-4" th:text="#{reports}">Coffee Shop Reports</h2>
-            <div class="list-group mx-auto" style="max-width: 400px;">
-                <a th:href="@{/report/receipt}" class="list-group-item list-group-item-action">
-                    Customer Receipt (By Order ID)</a>
-                <a th:href="@{/report/sales}" class="list-group-item list-group-item-action">
-                    Sales Review (By Date Range)</a>
+<div class="container my-5" style="max-width: 860px;">
+    <h2 class="mb-2 fw-bold text-center text-coffee" th:text="#{reports}">
+        Coffee Shop Reports
+    </h2>
+    <p class="text-muted text-center mb-4">
+        Choose a report. Each one is also saved as a text file when it runs.
+    </p>
+
+    <!-- Same equal-height card layout as the homepage:
+         h-100 = equal heights, flex column + mt-auto = buttons lined up at the bottom -->
+    <div class="row row-cols-1 row-cols-md-2 g-4">
+
+        <div class="col">
+            <div class="card h-100 shadow-sm feature-card">
+                <div class="card-body d-flex flex-column">
+                    <div class="mb-3">
+                        <span class="feature-icon"><i class="fas fa-receipt"></i></span>
+                    </div>
+                    <h5 class="card-title fw-bold">Customer Receipt</h5>
+                    <p class="card-text text-muted">
+                        Enter an order ID to pull up that order's full price breakdown and print a
+                        receipt for the customer.
+                    </p>
+                    <a th:href="@{/report/receipt}" class="btn btn-outline-secondary feature-btn-outline mt-auto">
+                        Look Up by Order ID
+                    </a>
+                </div>
             </div>
         </div>
-        <footer th:replace="~{fragments/footer :: footer}"></footer>
-    </body>
+
+        <div class="col">
+            <div class="card h-100 shadow-sm feature-card">
+                <div class="card-body d-flex flex-column">
+                    <div class="mb-3">
+                        <span class="feature-icon"><i class="fas fa-chart-bar"></i></span>
+                    </div>
+                    <h5 class="card-title fw-bold">Sales Review</h5>
+                    <p class="card-text text-muted">
+                        Pick a date range to see total revenue, cups sold per day and a breakdown of
+                        every order in that range.
+                    </p>
+                    <a th:href="@{/report/sales}" class="btn btn-outline-secondary feature-btn-outline mt-auto">
+                        Choose a Date Range
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
 </html>

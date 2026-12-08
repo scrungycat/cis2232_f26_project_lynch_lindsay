@@ -16,6 +16,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
  *
  * @author LRML
  * @since 10/16/2026
+ * @updated: 12/07/2026 adjusted RequestMapping for tax consistency
  */
 
 @Controller
@@ -28,9 +29,19 @@ public class CoffeeOrderController {
         _cor = cor;
     }
 
+    // S4 Update: adjusted for tax consistency
     @RequestMapping("")
     public String home(Model model) {
         Iterable<CoffeeOrder> orders = _cor.findAll();
+
+        // Fill the @Transient subtotal/tax/grandTotal fields with the BO, the same as the report pages,
+        // so the template displays the BO's result instead of repeating the formula
+        for (CoffeeOrder order : orders) {
+            CoffeeOrderBO.calculateSubtotal(order);
+            CoffeeOrderBO.calculateTax(order);
+            CoffeeOrderBO.calculateGrandTotal(order);
+        }
+
         model.addAttribute("orders", orders);
         return "coffeeorder/list";
     }

@@ -34,6 +34,8 @@ public class CoffeeOrderSecureRestController {
     @PreAuthorize("@securityHelper.hasAllowedEmail(authentication.principal)")
     @GetMapping
     public List<CoffeeOrder> getAllSecure() {
-        return repository.findAll();
+        List<CoffeeOrder> orders = repository.findAll();
+        orders.forEach(CoffeeOrderService::calculateTotals);
+        return orders;
     }
 }

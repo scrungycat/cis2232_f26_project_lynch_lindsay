@@ -1,6 +1,10 @@
 package ca.hccis.coffee.bo;
 
 import ca.hccis.coffee.jpa.entity.CoffeeOrder;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /**
  * TODO Done A2 Rq: BO creation and setup
@@ -106,4 +110,29 @@ public class CoffeeOrderBO {
         orderItem.setGrandTotal(grandTotal);
         return grandTotal;
     }
+
+    /**
+     * Sprint 5: business rules that Spring validation annotations cannot express
+     * Rule: order date cannot be in the future
+     *
+     * @param order the order being added or updated
+     * @return field name -> error message (empty if the order passes)
+     * @since 12/10/2026
+     */
+    public static Map<String, String> validateBusinessRules(CoffeeOrder order) {
+        Map<String, String> errors = new LinkedHashMap<>();
+        if (order == null || order.getOrderDate() == null || order.getOrderDate().isBlank()) {
+            return errors;   // blank date is already caught by @NotBlank
+        }
+        try {
+            LocalDate orderDate = LocalDate.parse(order.getOrderDate());   // yyyy-MM-dd
+            if (orderDate.isAfter(LocalDate.now())) {
+                errors.put("orderDate", "Order date cannot be in the future");
+            }
+        } catch (DateTimeParseException e) {
+            errors.put("orderDate", "Order date must be in yyyy-MM-dd format");
+        }
+        return errors;
+    }
+
 }

@@ -80,7 +80,10 @@ public class ReportController {
             sb.append("Customer: ").append(order.getCustomerName()).append("\n");
             sb.append("Drink: ").append(order.getDrinkType()).append("\n");
             sb.append("Quantity: ").append(order.getQuantity()).append("\n");
-            sb.append("Unit Price: $").append(order.getUnitPrice()).append("\n");
+            sb.append(String.format("Unit Price: $%.2f%n", order.getUnitPrice()));
+            sb.append(String.format("Subtotal: $%.2f%n", order.getSubtotal()));
+            sb.append(String.format("Tax: $%.2f%n", order.getTax()));
+            sb.append(String.format("Grand Total: $%.2f%n", order.getGrandTotal()));
             sb.append("Status: ").append(order.getOrderStatus()).append("\n");
             sb.append("===================================\n");
 

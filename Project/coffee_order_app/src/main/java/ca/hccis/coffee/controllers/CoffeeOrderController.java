@@ -29,6 +29,11 @@ public class CoffeeOrderController {
         _cor = cor;
     }
 
+    /**
+     * Lists all orders, filling subtotal/tax/grand total from CoffeeOrderBO.
+     * @param model holds the "orders" list for the template
+     * @return coffeeorder/list view
+     */
     // S4 Update: adjusted for tax consistency
     @RequestMapping("")
     public String home(Model model) {
@@ -46,12 +51,23 @@ public class CoffeeOrderController {
         return "coffeeorder/list";
     }
 
+    /**
+     * Shows a blank add form.
+     * @param model holds an empty CoffeeOrder bound to the form
+     * @return coffeeorder/add view
+     */
     @GetMapping("/add")
     public String addForm(Model model) {
         model.addAttribute("coffeeOrder", new CoffeeOrder());
         return "coffeeorder/add"; // Resolves to templates/coffeeorder/add.html
     }
 
+    /**
+     * Loads an existing order into the add form for editing.
+     * @param id order id from the URL
+     * @param model holds the order bound to the form
+     * @return coffeeorder/add view, or redirect to the list if the id is not found
+     */
     @GetMapping("/edit/{id}")
     public String editOrder(@PathVariable("id") int id, Model model) {
         CoffeeOrder order = _cor.findById(id).orElse(null);
@@ -62,6 +78,12 @@ public class CoffeeOrderController {
         return "coffeeorder/add";
     }
 
+    /**
+     * Deletes an order and flashes a confirmation message.
+     * @param id order id from the URL
+     * @param redirectAttributes carries the success message to the list page
+     * @return redirect to the list
+     */
     //added confirmation message here for deleting a line in the db
     @PostMapping("/delete/{id}")
     public String deleteOrder(@PathVariable("id") int id, RedirectAttributes redirectAttributes) {
@@ -70,8 +92,19 @@ public class CoffeeOrderController {
         return "redirect:/coffeeorder";
     }
 
+    /**
+     * Validates (bean + business rules), calculates totals, and saves an add or edit.
+     * @param coffeeOrder bound form data
+     * @param bindingResult validation errors
+     * @param redirectAttributes carries the success message
+     * @return add view with errors, or redirect to the list on success
+     */
     @PostMapping("/submit")
     public String submitOrder(@Valid @ModelAttribute("coffeeOrder") CoffeeOrder coffeeOrder, BindingResult bindingResult, RedirectAttributes redirectAttributes) {
+
+        // Sprint 5: business rules (beyond bean validation)
+        CoffeeOrderBO.validateBusinessRules(coffeeOrder)
+                .forEach((field, message) -> bindingResult.rejectValue(field, "business.rule", message));
 
         if (bindingResult.hasErrors()) {
             return "coffeeorder/add";

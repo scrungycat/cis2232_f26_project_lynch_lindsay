@@ -55,6 +55,11 @@ public class CoffeeOrderGraphQLController {
         order.setOrderStatus(input.getOrderStatus() != null ? input.getOrderStatus() : "Pending");
         order.setOrderDate(input.getOrderDate());
 
+        // Sprint 5: same business rule as the web form and REST service
+        var ruleErrors = CoffeeOrderBO.validateBusinessRules(order);
+        if (!ruleErrors.isEmpty()) {
+            throw new IllegalArgumentException(String.join("; ", ruleErrors.values()));
+        }
         CoffeeOrderBO.calculateSubtotal(order);
         CoffeeOrderBO.calculateTax(order);
         CoffeeOrderBO.calculateGrandTotal(order);
